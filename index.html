@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>União do Império</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        #loading {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 600;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            border: 3px solid #000000;
+            animation: loadingBounce 2s ease-in-out infinite;
+        }
+        
+        .loading-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #000000;
+            animation: pulse 2s ease-in-out infinite alternate;
+        }
+        
+        .loading-title {
+            font-size: 1.8rem;
+            color: #000000;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #000000;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        @keyframes loadingBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Login Screen */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #000000 0%, #333333 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            min-width: 450px;
+            max-width: 500px;
+            animation: loginSlideIn 0.8s ease-out;
+        }
+
+        @keyframes loginSlideIn {
+            0% { 
+                opacity: 0; 
+                transform: translateY(50px) scale(0.9); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #000000, #333333);
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-radius: 25px 25px 0 0;
+        }
+
+        .login-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: headerShine 3s ease-in-out infinite;
+        }
+
+        @keyframes headerShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(30deg); }
+            50% { transform: translateX(-100%) translateY(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(30deg); }
+        }
+        
+        .login-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: logoFloat 3s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        
+        .login-title {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-body {
+            padding: 2.5rem;
+            background: white;
+            border-radius: 0 0 25px 25px;
+        }
+
+        .form-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-container {
+            position: relative;
+            min-height: 300px;
+        }
+
+        .form-content {
+            display: none;
+        }
+
+        .form-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-input::placeholder {
+            color: #adb5bd;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Main Content */
+        #main-content {
+            display: none;
+            animation: fadeInMain 0.8s ease-out;
+        }
+
+        @keyframes fadeInMain {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-container {
+            margin-bottom: 2rem;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            margin: 0 2rem;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .user-welcome {
+            font-size: 1.1rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 0 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .content {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: pageSlideIn 0.6s ease-out;
+        }
+
+        @keyframes pageSlideIn {
+            0% { opacity: 0; transform: translateX(30px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            min-height: 100px;
+            resize: vertical;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .status-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.1);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Admin Panel Styles */
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .admin-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .admin-section h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .user-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .user-level {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .password-reveal {
+            background: #333;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: monospace;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .password-reveal:hover {
+            background: #555;
+        }
+
+        .password-revealed {
+            background: #e74c3c !important;
+            color: white !important;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-container {
+                min-width: 90%;
+                margin: 1rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+
+            .nav-tabs {
+                padding: 1rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading animations */
+        .loading-btn {
+            position: relative;
+            color: transparent;
+        }
+
+        .loading-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: btnSpin 1s linear infinite;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes btnSpin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loading-container">
+            <div class="loading-logo">👑</div>
+            <div class="loading-title">União do Império</div>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <!-- Login/Register Screen -->
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">👑</div>
+                <div class="login-title">União do Império</div>
+                <div class="login-subtitle">Sistema de Gestão Imperial</div>
+            </div>
+            
+            <div class="login-body">
+                <div class="form-tabs">
+                    <button class="tab-btn active" onclick="showLoginTab()">Entrar</button>
+                    <button class="tab-btn" onclick="showRegisterTab()">Criar Conta</button>
+                </div>
+
+                <div class="form-container">
+                    <!-- Login Form -->
+                    <div id="login-form" class="form-content active">
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="login-username" placeholder="Nome de usuário">
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="password" class="form-input" id="login-password" placeholder="Senha">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; color: #333; font-size: 0.9rem;">
+                                <input type="checkbox" id="manter-login" style="margin-right: 8px; transform: scale(1.2);">
+                                Manter conectado
+                            </label>
+                        </div>
+                        
+                        <button class="submit-btn" onclick="fazerLogin()">
+                            🔐 Entrar no Sistema
+                        </button>
+                    </div>
+
+                    <!-- Register Form -->
+                    <div id="register-form" class="form-content">
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="reg-username" placeholder="Nome de usuário">
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="email" class="form-input" id="reg-email" placeholder="Email">
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="text" class="form-input" id="reg-discord-id" placeholder="ID do Discord">
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="password" class="form-input" id="reg-password" placeholder="Senha">
+                        </div>
+                        
+                        <div class="form-group">
+                            <input type="password" class="form-input" id="reg-confirm-password" placeholder="Confirmar senha">
+                        </div>
+                        
+                        <button class="submit-btn" onclick="criarConta()">
+                            📝 Criar Conta Imperial
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1>União do Império</h1>
+            <p>Proteção, Justiça e Prosperidade</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-container">
+            <div class="user-info">
+                <div class="user-welcome">Bem-vindo, <strong id="username">Usuário</strong>!</div>
+                <button class="logout-btn" onclick="logout()">Sair</button>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showPage('home')">🏠 Início</button>
+                <button class="nav-tab" onclick="showPage('relatorios')">📋 Relatórios</button>
+                <button class="nav-tab" onclick="showPage('webhook')">🔗 Webhook</button>
+                <button class="nav-tab" onclick="showPage('sobre')">ℹ️ Sobre</button>
+                <button class="nav-tab" id="admin-tab" onclick="showPage('admin')" style="display: none;">👨‍💼 Painel Admin</button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Home Page -->
+            <div id="page-home" class="page active">
+                <h1 class="page-title">🏛️ Painel Principal</h1>
+                
+                <div class="card">
+                    <h2>🎯 Bem-vindo ao Sistema Imperial</h2>
+                    <p>
+                        Este é o sistema oficial da União do Império. Aqui você pode criar relatórios,
+                        gerenciar comunicações via webhook e acessar informações importantes sobre o Império.
+                    </p>
+                    <p>
+                        Use a navegação acima para acessar as diferentes seções do sistema.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Status do Sistema</h2>
+                    <p>✅ Sistema operacional</p>
+                    <p>✅ Webhook conectado</p>
+                    <p>✅ Banco de dados ativo</p>
+                    <p>✅ Todas as funções disponíveis</p>
+                </div>
+            </div>
+
+            <!-- Relatórios Page -->
+            <div id="page-relatorios" class="page">
+                <h1 class="page-title">📋 Sistema de Relatórios</h1>
+                
+                <div class="card">
+                    <h2>✏️ Criar Novo Relatório</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Participantes (IDs do Discord):</label>
+                        <input type="text" class="form-input" id="participantes" placeholder="767111465165258803, 1374130873452200068...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Presença do Imperador:</label>
+                        <select class="form-select" id="presenca-imperador">
+                            <option value="Sim">Sim</option>
+                            <option value="Não">Não</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Assunto:</label>
+                        <textarea class="form-textarea" id="assunto" placeholder="Descreva o assunto discutido..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Decisão:</label>
+                        <textarea class="form-textarea" id="decisao" placeholder="Descreva a decisão tomada..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Teve votação?</label>
+                        <select class="form-select" id="votacao" onchange="toggleVotacao()">
+                            <option value="Não">Não</option>
+                            <option value="Sim">Sim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="porcentagem-group" style="display: none;">
+                        <label class="form-label">Porcentagem de aprovação:</label>
+                        <input type="number" class="form-input" id="porcentagem" min="0" max="100" placeholder="75">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Data:</label>
+                        <input type="date" class="form-input" id="data">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Horário de Início:</label>
+                        <input type="time" class="form-input" id="inicio">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Horário de Finalização:</label>
+                        <input type="time" class="form-input" id="fim">
+                    </div>
+                    
+                    <button class="btn btn-success" onclick="criarRelatorio()">
+                        ✅ Criar e Enviar Relatório
+                    </button>
+
+                    <div id="relatorio-status"></div>
+                </div>
+            </div>
+
+            <!-- Webhook Page -->
+            <div id="page-webhook" class="page">
+                <h1 class="page-title">🔗 Sistema de Webhook</h1>
+                
+                <div class="card">
+                    <h2>📤 Enviar Mensagem</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mensagem personalizada:</label>
+                        <textarea class="form-textarea" id="webhook-message" placeholder="Digite sua mensagem...">Sistema do Império funcionando perfeitamente! ✅👑</textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="enviarWebhook()">
+                        📤 Enviar Mensagem
+                    </button>
+
+                    <div id="webhook-status"></div>
+                </div>
+            </div>
+
+            <!-- Admin Page -->
+            <div id="page-admin" class="page">
+                <h1 class="page-title">👨‍💼 Painel de Administração</h1>
+                
+                <!-- Estatísticas do Sistema -->
+                <div class="admin-stats" id="admin-stats">
+                    <!-- Estatísticas serão carregadas aqui -->
+                </div>
+
+                <!-- Todas as Contas -->
+                <div class="admin-section">
+                    <h3>👥 Todas as Contas Cadastradas</h3>
+                    <input type="text" class="search-box" placeholder="🔍 Buscar usuário..." onkeyup="filtrarUsuarios(this.value)">
+                    <div id="usuarios-lista">
+                        <!-- Lista de usuários será carregada aqui -->
+                    </div>
+                </div>
+
+                <!-- Buscar Senha Específica -->
+                <div class="admin-section">
+                    <h3>🔍 Recuperar Senha</h3>
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                        <input type="text" class="form-input" id="buscar-usuario" placeholder="Nome do usuário" style="flex: 1;">
+                        <button class="btn btn-primary" onclick="recuperarSenha()">🔍 Buscar</button>
+                    </div>
+                    <div id="senha-resultado"></div>
+                </div>
+
+                <!-- Ações Administrativas -->
+                <div class="admin-section">
+                    <h3>🛠️ Ações Administrativas</h3>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="carregarUsuarios()">🔄 Atualizar Lista</button>
+                        <button class="btn btn-danger" onclick="limparTodosUsuarios()">🗑️ Limpar Todos os Usuários</button>
+                        <button class="btn btn-success" onclick="exportarUsuarios()">📥 Exportar Lista</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sobre Page -->
+            <div id="page-sobre" class="page">
+                <h1 class="page-title">ℹ️ Sobre o Império</h1>
+                
+                <div class="card">
+                    <h2>🏛️ Nossa Missão</h2>
+                    <p>
+                        Eu faço parte do Império, que tem como propósito proteger servidores contra ataques (raids)
+                        e oferecer apoio sempre que necessário. Nosso objetivo é garantir a prosperidade e segurança
+                        de todas as comunidades que fazem parte da União.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h2>⚖️ O que é o Império?</h2>
+                    <p>
+                        O Império protege servidores contra ataques e dá suporte quando necessário.
+                        Temos o <strong>Tribunal Penal Internacional</strong>, que julga e bane infratores
+                        de todos os servidores da União.
+                    </p>
+                    <p>
+                        Nossa missão é promover a prosperidade de todos os servidores. Fazemos visitas mensais,
+                        identificamos necessidades e oferecemos suporte com pessoas capacitadas para ajudar no crescimento.
+                    </p>
+                    <p>
+                        Também estabelecemos diretrizes gerais, oferecemos feriados oficiais e criamos um ambiente
+                        seguro e organizado para todos.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <h2>👑 Hierarquia Imperial</h2>
+                    <p><strong>🔥 Imperador:</strong> Máxima autoridade do sistema</p>
+                    <p><strong>⭐ Alto Comando:</strong> Gestores principais do Império</p>
+                    <p><strong>🛡️ Oficial:</strong> Responsáveis operacionais</p>
+                    <p><strong>👤 Membro:</strong> Participantes autorizados</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>© 2025 União do Império - Sistema de Gestão Imperial v3.0</p>
+    </div>
+
+    <script>
+        // Loading inicial
+        setTimeout(function() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            
+            // Criar conta admin
+            criarContaAdmin();
+            
+            // Verificar se há login salvo
+            verificarLoginSalvo();
+        }, 3000);
+
+        // Variáveis globais
+        let currentUser = null;
+        const webhookUrl = 'https://discord.com/api/webhooks/1415177490745262162/CzNhSM3idoSux3ELPeXrkDM9Qrr--d1lzQ8VYgG08PhFUgRlvxOdWaAtu1bdVwjlGDHC';
+        
+        // Conta de administrador pré-definida
+        const ADMIN_ACCOUNT = {
+            username: 'admin',
+            password: 'imperio2025',
+            email: 'admin@imperio.com',
+            discordId: 'ADMIN_SYSTEM',
+            nivel: 'Administrador',
+            criadoEm: new Date().toISOString()
+        };
+        
+        // Limpar todos os usuários existentes (reset) - exceto admin
+        localStorage.removeItem('imperio_usuarios');
+        localStorage.removeItem('imperio_login_salvo');
+        
+        // Criar conta admin automaticamente
+        function criarContaAdmin() {
+            const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+            usuarios['admin'] = ADMIN_ACCOUNT;
+            localStorage.setItem('imperio_usuarios', JSON.stringify(usuarios));
+        }
+
+        // Verificar login salvo
+        function verificarLoginSalvo() {
+            const loginSalvo = localStorage.getItem('imperio_login_salvo');
+            if (loginSalvo) {
+                const userData = JSON.parse(loginSalvo);
+                currentUser = userData;
+                entrarNoSistema();
+            }
+        }
+
+        // Sistema de Login/Registro
+        function showLoginTab() {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            
+            document.getElementById('login-form').classList.add('active');
+            document.getElementById('register-form').classList.remove('active');
+        }
+
+        function showRegisterTab() {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            
+            document.getElementById('register-form').classList.add('active');
+            document.getElementById('login-form').classList.remove('active');
+        }
+
+        function criarConta() {
+            const btn = event.target;
+            btn.classList.add('loading-btn');
+            
+            setTimeout(() => {
+                const username = document.getElementById('reg-username').value.trim();
+                const email = document.getElementById('reg-email').value.trim();
+                const discordId = document.getElementById('reg-discord-id').value.trim();
+                const password = document.getElementById('reg-password').value;
+                const confirmPassword = document.getElementById('reg-confirm-password').value;
+
+                // Validações básicas
+                if (!username || !email || !discordId || !password || !confirmPassword) {
+                    alert('⚠️ Todos os campos são obrigatórios!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    alert('⚠️ As senhas não coincidem!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    alert('⚠️ A senha deve ter pelo menos 6 caracteres!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                // Verificar se usuário já existe
+                const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+                
+                if (usuarios[username]) {
+                    alert('⚠️ Nome de usuário já existe!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                // Verificar se Discord ID já foi usado
+                for (let user in usuarios) {
+                    if (usuarios[user].discordId === discordId) {
+                        alert('⚠️ Este Discord ID já está vinculado a outra conta!');
+                        btn.classList.remove('loading-btn');
+                        return;
+                    }
+                }
+
+                // Criar nova conta
+                usuarios[username] = {
+                    email: email,
+                    discordId: discordId,
+                    password: password,
+                    criadoEm: new Date().toISOString(),
+                    nivel: determinarNivel(discordId)
+                };
+
+                localStorage.setItem('imperio_usuarios', JSON.stringify(usuarios));
+
+                alert('✅ Conta criada com sucesso!\nAgora você pode fazer login.');
+                
+                // Limpar e voltar para login
+                document.getElementById('register-form').querySelectorAll('input').forEach(input => input.value = '');
+                showLoginTab();
+                btn.classList.remove('loading-btn');
+            }, 1000);
+        }
+
+        function determinarNivel(discordId) {
+            // Sistema aberto - todos começam como Membro
+            const niveis = {
+                '767111465165258803': 'Imperador',
+                '1374130873452200068': 'Alto Comando',
+                '1171224066661822566': 'Alto Comando',
+                '728631144949743637': 'Oficial',
+                '1335998558968741972': 'Oficial'
+            };
+            return niveis[discordId] || 'Membro';
+        }
+
+        function fazerLogin() {
+            const btn = event.target;
+            btn.classList.add('loading-btn');
+            
+            setTimeout(() => {
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value;
+                const manterLogin = document.getElementById('manter-login').checked;
+
+                if (!username || !password) {
+                    alert('⚠️ Digite usuário e senha!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+                
+                if (!usuarios[username]) {
+                    alert('⚠️ Usuário não encontrado!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                if (usuarios[username].password !== password) {
+                    alert('⚠️ Senha incorreta!');
+                    btn.classList.remove('loading-btn');
+                    return;
+                }
+
+                // Login bem-sucedido
+                currentUser = {
+                    username: username,
+                    email: usuarios[username].email,
+                    discordId: usuarios[username].discordId,
+                    nivel: usuarios[username].nivel,
+                    criadoEm: usuarios[username].criadoEm
+                };
+
+                // Salvar login se marcado
+                if (manterLogin) {
+                    localStorage.setItem('imperio_login_salvo', JSON.stringify(currentUser));
+                }
+
+                entrarNoSistema();
+                
+                // Limpar campos
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                document.getElementById('manter-login').checked = false;
+                btn.classList.remove('loading-btn');
+            }, 1000);
+        }
+
+        function entrarNoSistema() {
+            document.getElementById('username').textContent = `${currentUser.username} (${currentUser.nivel})`;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            
+            // Mostrar painel admin se for administrador
+            if (currentUser.nivel === 'Administrador') {
+                document.getElementById('admin-tab').style.display = 'block';
+                carregarEstatisticas();
+            }
+            
+            // Configurar data atual
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('data').value = hoje;
+        }
+
+        function logout() {
+            // Remover login salvo
+            localStorage.removeItem('imperio_login_salvo');
+            
+            currentUser = null;
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            showLoginTab();
+        }
+
+        // Sistema de Páginas
+        function showPage(pageName) {
+            // Remover active de todas as tabs e páginas
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            
+            // Ativar tab e página selecionadas
+            event.target.classList.add('active');
+            document.getElementById(`page-${pageName}`).classList.add('active');
+
+            // Carregar dados específicos da página
+            if (pageName === 'admin' && currentUser.nivel === 'Administrador') {
+                carregarUsuarios();
+                carregarEstatisticas();
+            }
+        }
+
+        // Funções do sistema
+        function toggleVotacao() {
+            const votacao = document.getElementById('votacao').value;
+            const porcentagemGroup = document.getElementById('porcentagem-group');
+            porcentagemGroup.style.display = votacao === 'Sim' ? 'block' : 'none';
+        }
+
+        function mostrarStatus(mensagem, tipo = 'success', containerId = 'webhook-status') {
+            const container = document.getElementById(containerId);
+            const statusClass = tipo === 'success' ? 'status-success' : 'status-error';
+            
+            container.innerHTML = `<div class="status-message ${statusClass}">${mensagem}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Som de notificação
+        function tocarSom() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (error) {
+                console.log('Som não disponível');
+            }
+        }
+
+        // Enviar webhook
+        async function enviarWebhook() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '📤 Enviando...';
+            btn.disabled = true;
+
+            const mensagem = document.getElementById('webhook-message').value;
+            
+            if (!mensagem.trim()) {
+                mostrarStatus('⚠️ Digite uma mensagem!', 'error', 'webhook-status');
+                btn.textContent = originalText;
+                btn.disabled = false;
+                return;
+            }
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: `**[${currentUser?.username || 'Sistema'}]** ${mensagem}`,
+                        username: `União do Império - ${currentUser?.nivel || 'Sistema'}`,
+                        avatar_url: 'https://cdn.discordapp.com/emojis/1234567890/crown.png'
+                    })
+                });
+
+                if (response.ok) {
+                    mostrarStatus('✅ Mensagem enviada com sucesso!', 'success', 'webhook-status');
+                    tocarSom();
+                    document.getElementById('webhook-message').value = '';
+                } else {
+                    mostrarStatus('⚠️ Erro ao enviar mensagem!', 'error', 'webhook-status');
+                }
+            } catch (error) {
+                mostrarStatus('⚠️ Erro na conexão: ' + error.message, 'error', 'webhook-status');
+            }
+
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+
+        // ========== FUNÇÕES ADMINISTRATIVAS ==========
+        
+        // Carregar lista de usuários
+        function carregarUsuarios() {
+            if (currentUser.nivel !== 'Administrador') {
+                alert('🚫 Acesso negado! Apenas administradores podem acessar esta função.');
+                return;
+            }
+
+            const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+            const container = document.getElementById('usuarios-lista');
+            
+            let html = '';
+            
+            if (Object.keys(usuarios).length === 0) {
+                html = '<p style="color: #666; font-style: italic; text-align: center; padding: 2rem;">Nenhum usuário cadastrado ainda.</p>';
+            } else {
+                for (let username in usuarios) {
+                    const user = usuarios[username];
+                    const dataCriacao = new Date(user.criadoEm).toLocaleDateString('pt-BR');
+                    
+                    html += `
+                        <div class="user-card">
+                            <div class="user-header">
+                                <div>
+                                    <div class="user-name">👤 ${username}</div>
+                                    <div class="user-level">${user.nivel}</div>
+                                </div>
+                                <div>
+                                    ${username !== 'admin' ? `<button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="excluirUsuario('${username}')">🗑️ Excluir</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="user-info">
+                                <p><strong>📧 Email:</strong> ${user.email}</p>
+                                <p><strong>💬 Discord ID:</strong> ${user.discordId}</p>
+                                <p><strong>📅 Criado em:</strong> ${dataCriacao}</p>
+                                <p><strong>🔐 Senha:</strong> 
+                                    <span class="password-reveal" id="senha-${username}" onclick="revelarSenha('${username}')">
+                                        ••••••••
+                                    </span>
+                                    <small style="color: #999; margin-left: 8px;">(clique para revelar)</small>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Revelar senha de um usuário
+        function revelarSenha(username) {
+            if (currentUser.nivel !== 'Administrador') return;
+            
+            const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+            const senhaElement = document.getElementById(`senha-${username}`);
+            
+            if (usuarios[username]) {
+                if (senhaElement.textContent === '••••••••') {
+                    senhaElement.textContent = usuarios[username].password;
+                    senhaElement.classList.add('password-revealed');
+                    setTimeout(() => {
+                        senhaElement.textContent = '••••••••';
+                        senhaElement.classList.remove('password-revealed');
+                    }, 3000);
+                }
+            }
+        }
+
+        // Excluir usuário
+        function excluirUsuario(username) {
+            if (currentUser.nivel !== 'Administrador') {
+                alert('🚫 Acesso negado!');
+                return;
+            }
+            
+            if (username === 'admin') {
+                alert('🚫 Não é possível excluir a conta de administrador!');
+                return;
+            }
+            
+            if (confirm(`⚠️ Tem certeza que deseja excluir o usuário "${username}"?\n\nEsta ação não pode ser desfeita!`)) {
+                const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+                delete usuarios[username];
+                localStorage.setItem('imperio_usuarios', JSON.stringify(usuarios));
+                
+                alert(`✅ Usuário "${username}" foi excluído com sucesso!`);
+                carregarUsuarios();
+                carregarEstatisticas();
+            }
+        }
+
+        // Limpar todos os usuários (exceto admin)
+        function limparTodosUsuarios() {
+            if (currentUser.nivel !== 'Administrador') {
+                alert('🚫 Acesso negado!');
+                return;
+            }
+            
+            if (confirm('⚠️ ATENÇÃO!\n\nEsta ação irá excluir TODOS os usuários do sistema (exceto admin).\n\nTem certeza absoluta que deseja continuar?')) {
+                if (confirm('🚨 ÚLTIMA CONFIRMAÇÃO!\n\nTodos os usuários serão perdidos permanentemente!\n\nConfirma a exclusão?')) {
+                    const usuarios = { admin: ADMIN_ACCOUNT };
+                    localStorage.setItem('imperio_usuarios', JSON.stringify(usuarios));
+                    
+                    alert('✅ Todos os usuários foram excluídos com sucesso!\nApenas a conta admin foi mantida.');
+                    carregarUsuarios();
+                    carregarEstatisticas();
+                }
+            }
+        }
+
+        // Recuperar senha específica
+        function recuperarSenha() {
+            if (currentUser.nivel !== 'Administrador') {
+                alert('🚫 Acesso negado!');
+                return;
+            }
+            
+            const username = document.getElementById('buscar-usuario').value.trim();
+            const resultContainer = document.getElementById('senha-resultado');
+            
+            if (!username) {
+                resultContainer.innerHTML = '<div style="color: #e74c3c; font-weight: bold; padding: 1rem; background: #f8d7da; border-radius: 8px;">⚠️ Digite um nome de usuário!</div>';
+                return;
+            }
+            
+            const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+            
+            if (!usuarios[username]) {
+                resultContainer.innerHTML = `<div style="color: #e74c3c; font-weight: bold; padding: 1rem; background: #f8d7da; border-radius: 8px;">❌ Usuário "${username}" não encontrado!</div>`;
+                return;
+            }
+            
+            const user = usuarios[username];
+            resultContainer.innerHTML = `
+                <div style="background: #d4edda; border: 2px solid #c3e6cb; padding: 1.5rem; border-radius: 15px; margin-top: 1rem;">
+                    <h4 style="color: #155724; margin-bottom: 1rem; font-size: 1.2rem;">✅ Dados do Usuário: ${username}</h4>
+                    <div style="display: grid; gap: 0.8rem;">
+                        <p><strong>📧 Email:</strong> ${user.email}</p>
+                        <p><strong>💬 Discord ID:</strong> ${user.discordId}</p>
+                        <p><strong>👑 Nível:</strong> ${user.nivel}</p>
+                        <p><strong>🔐 Senha:</strong> 
+                            <span style="background: #e74c3c; color: white; padding: 8px 16px; border-radius: 8px; font-family: monospace; font-size: 1.1rem; font-weight: bold;">
+                                ${user.password}
+                            </span>
+                        </p>
+                        <p><strong>📅 Criado em:</strong> ${new Date(user.criadoEm).toLocaleString('pt-BR')}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Limpar o campo
+            document.getElementById('buscar-usuario').value = '';
+            
+            // Auto-limpar após 10 segundos
+            setTimeout(() => {
+                resultContainer.innerHTML = '';
+            }, 10000);
+        }
+
+        // Carregar estatísticas do sistema
+        function carregarEstatisticas() {
+            if (currentUser.nivel !== 'Administrador') return;
+            
+            const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+            const container = document.getElementById('admin-stats');
+            
+            // Contar usuários por nível
+            const stats = {
+                total: 0,
+                administrador: 0,
+                imperador: 0,
+                altoComando: 0,
+                oficial: 0,
+                membro: 0
+            };
+
+            for (let username in usuarios) {
+                const user = usuarios[username];
+                stats.total++;
+                
+                switch (user.nivel) {
+                    case 'Administrador':
+                        stats.administrador++;
+                        break;
+                    case 'Imperador':
+                        stats.imperador++;
+                        break;
+                    case 'Alto Comando':
+                        stats.altoComando++;
+                        break;
+                    case 'Oficial':
+                        stats.oficial++;
+                        break;
+                    case 'Membro':
+                        stats.membro++;
+                        break;
+                }
+            }
+
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.total}</div>
+                    <div class="stat-label">👥 Total de Usuários</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.administrador}</div>
+                    <div class="stat-label">👨‍💼 Administradores</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.imperador}</div>
+                    <div class="stat-label">👑 Imperadores</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.altoComando}</div>
+                    <div class="stat-label">⭐ Alto Comando</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.oficial}</div>
+                    <div class="stat-label">🛡️ Oficiais</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.membro}</div>
+                    <div class="stat-label">👤 Membros</div>
+                </div>
+            `;
+        }
+
+        // Filtrar usuários na busca
+        function filtrarUsuarios(termo) {
+            const usuarios = document.querySelectorAll('.user-card');
+            termo = termo.toLowerCase();
+            
+            usuarios.forEach(userCard => {
+                const nomeUsuario = userCard.querySelector('.user-name').textContent.toLowerCase();
+                const email = userCard.querySelector('.user-info p:nth-child(1)').textContent.toLowerCase();
+                
+                if (nomeUsuario.includes(termo) || email.includes(termo)) {
+                    userCard.style.display = 'block';
+                } else {
+                    userCard.style.display = 'none';
+                }
+            });
+        }
+
+        // Exportar lista de usuários
+        function exportarUsuarios() {
+            if (currentUser.nivel !== 'Administrador') {
+                alert('🚫 Acesso negado!');
+                return;
+            }
+            
+            const usuarios = JSON.parse(localStorage.getItem('imperio_usuarios') || '{}');
+            let csvContent = "Username,Email,Discord ID,Nível,Senha,Data de Criação\n";
+            
+            for (let username in usuarios) {
+                const user = usuarios[username];
+                csvContent += `${username},${user.email},${user.discordId},${user.nivel},${user.password},${new Date(user.criadoEm).toLocaleDateString('pt-BR')}\n`;
+            }
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'usuarios_imperio.csv');
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('✅ Lista de usuários exportada com sucesso!');
+        }
+
+        // Criar relatório
+        function formatarData(data) {
+            return new Date(data).toLocaleDateString('pt-BR');
+        }
+
+        async function criarRelatorio() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '📋 Criando...';
+            btn.disabled = true;
+
+            const participantes = document.getElementById('participantes').value.trim();
+            const presencaImperador = document.getElementById('presenca-imperador').value;
+            const assunto = document.getElementById('assunto').value.trim();
+            const decisao = document.getElementById('decisao').value.trim();
+            const votacao = document.getElementById('votacao').value;
+            const porcentagem = document.getElementById('porcentagem').value;
+            const data = document.getElementById('data').value;
+            const inicio = document.getElementById('inicio').value;
+            const fim = document.getElementById('fim').value;
+
+            // Validações
+            if (!participantes || !assunto || !decisao || !data || !inicio || !fim) {
+                mostrarStatus('⚠️ Preencha todos os campos obrigatórios!', 'error', 'relatorio-status');
+                btn.textContent = originalText;
+                btn.disabled = false;
+                return;
+            }
+
+            if (votacao === 'Sim' && !porcentagem) {
+                mostrarStatus('⚠️ Digite a porcentagem de aprovação!', 'error', 'relatorio-status');
+                btn.textContent = originalText;
+                btn.disabled = false;
+                return;
+            }
+
+            // Formatar participantes
+            const participantesFormatados = participantes
+                .split(',')
+                .map(id => `<@${id.trim()}>`)
+                .join(' , ');
+
+            const relatorio = `**[RLA] - Relatório de Assunto**
+Participantes: ${participantesFormatados}
+Teve a presença do Imperador?: ${presencaImperador}
+Assunto: ${assunto}
+Decisão: ${decisao}
+Teve votação?: ${votacao}
+Porcentagem: ${votacao === 'Sim' ? porcentagem + '%' : 'N/A'}
+Data: ${formatarData(data)}
+Horário de Início: ${inicio}
+Horário da Finalização: ${fim}
+
+*Criado por: ${currentUser.username} (${currentUser.nivel})*
+*Discord ID: <@${currentUser.discordId}>*`;
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: relatorio,
+                        username: `Sistema de Relatórios - ${currentUser.nivel}`,
+                        avatar_url: 'https://cdn.discordapp.com/emojis/1234567890/clipboard.png'
+                    })
+                });
+
+                if (response.ok) {
+                    mostrarStatus('✅ Relatório criado e enviado com sucesso!', 'success', 'relatorio-status');
+                    tocarSom();
+                    
+                    // Limpar formulário
+                    document.querySelectorAll('#page-relatorios input, #page-relatorios textarea, #page-relatorios select').forEach(field => {
+                        if (field.type !== 'date' && field.type !== 'time') field.value = '';
+                    });
+                    
+                    // Redefinir valores padrão
+                    document.getElementById('data').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('presenca-imperador').value = 'Sim';
+                    document.getElementById('votacao').value = 'Não';
+                    document.getElementById('porcentagem-group').style.display = 'none';
+                } else {
+                    mostrarStatus('⚠️ Erro ao enviar relatório!', 'error', 'relatorio-status');
+                }
+            } catch (error) {
+                mostrarStatus('⚠️ Erro na conexão: ' + error.message, 'error', 'relatorio-status');
+            }
+
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
